@@ -144,7 +144,7 @@ const Hero = () => {
             {/* Manifestation radiant core: light behind the theme title, edges feathered away. */}
             <div
               aria-hidden="true"
-              className="glow-bloom pointer-events-none absolute left-1/2 top-[58%] -z-10 aspect-square w-[130%] max-w-[44rem] -translate-x-1/2 -translate-y-1/2 sm:w-[95%] lg:w-[80%]"
+              className="glow-bloom pointer-events-none absolute left-1/2 top-[58%] -z-10 aspect-square w-[130%] max-w-[44rem] -translate-x-1/2 -translate-y-1/2 sm:w-[95%] lg:left-[58%] lg:w-[80%]"
             >
               <img
                 src={manifestArt}
