@@ -57,6 +57,11 @@ const Footer = () => {
                   Create Your Invite
                 </Link>
               </li>
+              <li>
+                <Link to="/testimony" className="text-sm text-white/80 hover:text-gold transition-colors">
+                  Share Testimony
+                </Link>
+              </li>
             </ul>
           </div>
 
