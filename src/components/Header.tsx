@@ -34,6 +34,7 @@ const Header = () => {
     { name: "Registration", path: "/registration" },
     { name: "FAQs", path: "/#faqs", onClick: scrollToFAQs },
     { name: "Create Invite", path: "/invite" },
+    { name: "Share Testimony", path: "/testimony" },
   ];
 
   const isActive = (path: string) => {
