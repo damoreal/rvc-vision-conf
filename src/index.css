@@ -258,3 +258,90 @@ luminous gold accents, ivory light sections. */
     }
   }
 }
+
+/* Manifestation: one local artwork, layered light and restrained pointer depth. */
+.manifest-hero {
+  --scene-x: 0px;
+  --scene-y: 0px;
+  min-height: calc(100svh - 24px);
+  padding: 100px 0 36px;
+  background: hsl(var(--ink));
+  letter-spacing: 0;
+}
+.manifest-art-position {
+  position: absolute;
+  width: 600px;
+  max-width: 145%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 62px;
+  transform: translate(calc(-50% + var(--scene-x)), var(--scene-y));
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.manifest-art-reveal {
+  position: relative;
+  height: 100%;
+  animation: manifest-arrival 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  mask-image: radial-gradient(ellipse at 50% 42%, hsl(var(--ink)) 24%, transparent 72%);
+}
+.manifest-art, .manifest-core { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.manifest-art { opacity: 0.9; }
+.manifest-core {
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse at 55% 58%, hsl(var(--ink)) 4%, transparent 35%);
+  animation: manifest-breath 8s ease-in-out infinite;
+}
+.manifest-vignette {
+  background: linear-gradient(to bottom, hsl(var(--ink) / 0.22), transparent 22%, hsl(var(--ink) / 0.05) 42%, hsl(var(--ink) / 0.7) 67%, hsl(var(--ink)) 100%);
+}
+.manifest-art-space { height: 230px; height: clamp(150px, 28svh, 290px); }
+.manifest-title { font-size: 4.5rem; line-height: 0.86; }
+.manifest-dust { transform: translate(calc(var(--scene-x) * -0.5), calc(var(--scene-y) * -0.5)); transition: transform 1.8s ease-out; }
+.manifest-light-response {
+  position: absolute; inset: 0;
+  background: linear-gradient(125deg, transparent 35%, hsl(var(--gold) / 0.12) 55%, transparent 72%);
+  animation: manifest-flare 1.8s ease-out both;
+}
+.manifest-touch-light {
+  position: absolute; width: 100px; height: 100px; border-radius: 50%;
+  border: 1px solid hsl(var(--gold) / 0.6);
+  background: radial-gradient(circle, hsl(var(--gold-light) / 0.24), transparent 70%);
+  box-shadow: 0 0 24px hsl(var(--gold) / 0.16);
+  animation: manifest-touch 1.4s ease-out both;
+}
+@keyframes manifest-arrival { from { opacity: 0; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
+@keyframes manifest-breath { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.5; } }
+@keyframes manifest-flare { from { opacity: 0.8; } to { opacity: 0; } }
+@keyframes manifest-touch { from { opacity: 0.8; transform: translate(-50%, -50%) scale(0.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
+@media (min-width: 640px) {
+  .manifest-title { font-size: 6rem; }
+  .manifest-art-position { width: 720px; top: 30px; }
+  .manifest-art-space { height: 260px; }
+}
+@media (min-width: 1024px) {
+  .manifest-hero { display: flex; align-items: center; padding: 130px 0 80px; min-height: max(700px, calc(100svh - 28px)); }
+  .manifest-layout { display: grid; grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.8fr); gap: 72px; }
+  .manifest-highlights { align-self: center; padding-top: 70px; }
+  .manifest-content { padding-top: 150px; }
+  .manifest-kicker { position: absolute; top: 0; left: 0; }
+  .manifest-title { font-size: 8rem; }
+  .manifest-art-position { width: min(960px, 76vw); max-width: none; left: 68%; top: 50%; transform: translate(calc(-50% + var(--scene-x)), calc(-50% + var(--scene-y))); }
+  .manifest-vignette { background: linear-gradient(90deg, hsl(var(--ink) / 0.95), hsl(var(--ink) / 0.5) 30%, transparent 70%), linear-gradient(to bottom, hsl(var(--ink) / 0.3), transparent 25%, hsl(var(--ink) / 0.18) 50%, hsl(var(--ink) / 0.93)); }
+}
+@media (min-width: 1280px) { .manifest-title { font-size: 9rem; } }
+@media (max-height: 650px) and (max-width: 1023px) {
+  .manifest-hero { padding-top: 90px; }
+  .manifest-art-space { height: 95px; }
+  .manifest-title { font-size: 4.5rem; }
+  .manifest-art-position { top: 55px; width: 430px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manifest-art-position, .manifest-dust { transform: none; }
+  .manifest-art-position { transform: translateX(-50%); }
+  .manifest-core { animation: none; opacity: 0.12; }
+  .manifest-art-reveal { animation: none; opacity: 1; }
+  .manifest-light-response, .manifest-touch-light, .manifest-dust { display: none; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .manifest-art-position { transform: translate(-50%, -50%); }
+}

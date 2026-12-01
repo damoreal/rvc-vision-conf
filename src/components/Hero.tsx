@@ -1,197 +1,129 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import heroWorship from "@/assets/hero-worship.webp";
-import stageScene from "@/assets/hero_scene_stage.webp";
-import prayerScene from "@/assets/hero_scene_prayer.webp";
-import prayerCrowdScene from "@/assets/hero_scene_prayer_crowd.webp";
-import ministerScene from "@/assets/hero_scene_minister.webp";
 import manifestArt from "@/assets/manifestation.webp";
 
-const heroSlides: { src: string; alt: string; pos?: string }[] = [
-  { src: heroWorship, alt: "A worshipper lifted in worship" },
-  { src: stageScene, alt: "A worship gathering at the conference", pos: "object-[56%_50%] sm:object-center" },
-  { src: prayerScene, alt: "A believer praying at the conference", pos: "object-[30%_40%] sm:object-center" },
-  { src: prayerCrowdScene, alt: "A woman in prayer during worship" },
-  { src: ministerScene, alt: "A minister leading a conference session", pos: "object-[58%_50%] sm:object-center" },
-];
-
-interface Ember {
-  left: string;
-  bottom: string;
-  size: number;
-  duration: number;
-  delay: number;
-  driftX: string;
-}
-
-const sidePhrases = [
+const phrases = [
   "The gathering where promises become visible...",
   "Five days in the glory of God...",
   "The conference you have been waiting for...",
 ];
 
-const slidePhrases = [0, 1, 2, 0, 1];
-const phraseSlides = [0, 1, 2];
-
 const Hero = () => {
-  const [activeSlide, setActiveSlide] = useState(0);
-  const activePhrase = slidePhrases[activeSlide];
-  const embers = useMemo<Ember[]>(
-    () =>
-      Array.from({ length: 14 }, (_, i) => ({
-        left: `${(i * 37) % 100}%`,
-        bottom: `${(i * 53) % 40 - 10}%`,
-        size: 3 + ((i * 7) % 6),
-        duration: 9 + ((i * 13) % 8),
-        delay: (i * 1.3) % 9,
-        driftX: `${((i * 29) % 60) - 30}px`,
-      })),
-    []
-  );
+  const scene = useRef<HTMLElement>(null);
+  const [activePhrase, setActivePhrase] = useState(0);
+  const [ripple, setRipple] = useState<{ x: number; y: number; id: number } | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setActiveSlide((current) => (current + 1) % heroSlides.length);
-    }, 5000);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timer = window.setTimeout(() => setActivePhrase((current) => (current + 1) % phrases.length), 5000);
     return () => window.clearTimeout(timer);
-  }, [activeSlide]);
+  }, [activePhrase, reducedMotion]);
+
+  const moveScene = (event: PointerEvent<HTMLElement>) => {
+    if (reducedMotion || !scene.current) return;
+    const bounds = scene.current.getBoundingClientRect();
+    scene.current.style.setProperty("--scene-x", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 18}px`);
+    scene.current.style.setProperty("--scene-y", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 12}px`);
+  };
+
+  const revealLight = (event: PointerEvent<HTMLElement>) => {
+    if (reducedMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setRipple({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, id: Date.now() });
+  };
+
+  const resetScene = () => {
+    scene.current?.style.setProperty("--scene-x", "0px");
+    scene.current?.style.setProperty("--scene-y", "0px");
+  };
 
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-20 lg:min-h-screen lg:justify-center lg:pt-24">
-      {/* Cinematic background crossfades between real conference moments. */}
-      <div className="absolute inset-0 bg-ink">
-        {heroSlides.map((slide, index) => (
-          <img
-            key={slide.src}
-            src={slide.src}
-            alt={slide.alt}
-            aria-hidden="true"
-            decoding="async"
-            fetchPriority={index === 0 ? "high" : "low"}
-            loading="eager"
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover ken-burns transition-opacity duration-[2600ms] ease-[cubic-bezier(0.45,0,0.55,1)] will-change-[opacity,transform]",
-              slide.pos ?? "object-center",
-              activeSlide === index ? "opacity-100 z-[1]" : "opacity-0 z-0",
-            )}
-          />
-        ))}
-        <div className="absolute inset-0 z-[2] bg-emerald-deep/20"></div>
-        <div className="absolute inset-0 z-[2] bg-ink/30"></div>
-        <div className="absolute inset-0 z-[2] bg-gradient-to-r from-ink via-ink/75 to-ink/20"></div>
-        <div className="absolute inset-0 z-[2] bg-gradient-to-b from-ink/30 via-transparent to-ink/85"></div>
+    <section ref={scene} className="manifest-hero relative isolate overflow-hidden bg-ink text-secondary-foreground"
+      aria-label="RVC 2026 Manifestation" onPointerMove={moveScene} onPointerDown={revealLight}
+      onPointerLeave={resetScene} onPointerUp={(event) => { if (event.pointerType === "touch") resetScene(); }}>
+      <div className="manifest-scene pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="manifest-art-position">
+          <div className="manifest-art-reveal">
+            <img src={manifestArt} alt="" fetchPriority="high" loading="eager" decoding="async" className="manifest-art" />
+            <img src={manifestArt} alt="" decoding="async" className="manifest-core" />
+          </div>
+        </div>
+        <div key={activePhrase} className="manifest-light-response" />
+        <div className="manifest-vignette absolute inset-0" />
+        <div className="manifest-dust absolute inset-0">
+          {Array.from({ length: 12 }, (_, index) => (
+            <span key={index} className="ember" style={{ left: `${(index * 37 + 11) % 100}%`, bottom: `${(index * 17) % 35}%`, width: 3, height: 3, animationDuration: `${12 + index % 6}s`, animationDelay: `${-index * 1.7}s` }} />
+          ))}
+        </div>
+        {ripple && <span key={ripple.id} className="manifest-touch-light" style={{ left: ripple.x, top: ripple.y }} onAnimationEnd={() => setRipple(null)} />}
       </div>
 
-      {/* Floating embers */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {embers.map((e, i) => (
-          <div
-            key={i}
-            className="ember"
-            style={{
-              left: e.left,
-              bottom: e.bottom,
-              width: e.size,
-              height: e.size,
-              animationDuration: `${e.duration}s`,
-              animationDelay: `${e.delay}s`,
-              ["--drift-x" as string]: e.driftX,
-            }}
-          ></div>
-        ))}
-      </div>
+      <div className="manifest-layout relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-10">
+        <div className="manifest-highlights hidden lg:block" aria-label="Conference highlights">
+          {phrases.map((phrase, index) => (
+            <Button key={phrase} variant="ghost" aria-pressed={activePhrase === index}
+              onClick={() => setActivePhrase(index)} onPointerEnter={(event) => { if (event.pointerType === "mouse") setActivePhrase(index); }}
+              className={cn("mb-5 h-auto min-h-20 w-full justify-start whitespace-normal rounded-none border-l px-5 py-4 text-left font-heading text-lg font-semibold uppercase leading-relaxed transition-all duration-700 hover:bg-transparent",
+                activePhrase === index ? "border-gold text-gold text-glow-gold" : "border-secondary-foreground/20 text-secondary-foreground/55 hover:text-gold")}>
+              {phrase}
+            </Button>
+          ))}
+        </div>
 
-      <div className="container relative z-10 mx-auto flex flex-1 flex-col px-5 lg:flex-none">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-8 pb-10 pt-8 sm:pt-14 lg:grid lg:flex-none lg:grid-cols-[minmax(230px,0.7fr)_minmax(0,1.8fr)] lg:items-center lg:gap-16 lg:py-16">
-          <div className="space-y-4 sm:space-y-6 lg:space-y-5" aria-label="Conference highlights">
-            {sidePhrases.map((phrase, index) => {
-              const selected = activePhrase === index;
-              return (
-                <Button
-                  key={phrase}
-                  type="button"
-                  variant="ghost"
-                  aria-pressed={selected}
-                  onClick={() => setActiveSlide(phraseSlides[index])}
-                  className={cn(
-                    "group h-auto w-full max-w-[17rem] justify-start whitespace-normal rounded-none border-l-0 px-0 py-0 text-left font-heading text-[0.95rem] font-semibold uppercase leading-snug transition-all duration-500 hover:bg-transparent sm:max-w-md sm:text-xl lg:max-w-none lg:border-l-2 lg:px-4 lg:py-3 lg:text-lg",
-                    selected
-                      ? "border-gold !text-gold text-glow-gold lg:bg-ink/45"
-                      : "border-secondary-foreground/30 text-secondary-foreground/60 hover:border-gold/60 hover:text-secondary-foreground lg:text-secondary-foreground lg:hover:bg-ink/30",
-                  )}
-                >
-                  <span>{phrase}</span>
+        <div className="manifest-content relative flex flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="manifest-kicker intro-reveal font-heading text-[0.65rem] font-bold uppercase leading-relaxed text-gold sm:text-xs">
+            Running with the Vision Conference · 2026
+          </p>
+          <div className="manifest-art-space lg:hidden" aria-hidden="true" />
+          <h1 className="manifest-title select-none font-display text-secondary-foreground text-glow-soft">
+            <span className="intro-reveal block" style={{ animationDelay: "0.35s" }}>MANIFES</span>
+            <span className="intro-reveal block text-gold text-glow-gold lg:ml-[12%]" style={{ animationDelay: "0.55s" }}>TATION</span>
+          </h1>
+          <p className="intro-reveal mt-6 hidden max-w-lg font-serif text-lg italic leading-relaxed text-secondary-foreground/85 lg:block" style={{ animationDelay: "0.8s" }}>
+            Spirit-inspired teachings and impartation — empowering believers for the work of ministry, until Heaven's reality is made visible.
+          </p>
+
+          <div className="manifest-mobile-highlights mt-5 w-full max-w-sm lg:hidden" aria-label="Conference highlights">
+            <div className="relative h-14">
+              {phrases.map((phrase, index) => (
+                <p key={phrase} aria-hidden={activePhrase !== index} className={cn("absolute inset-0 flex items-center justify-center px-3 font-heading text-sm font-semibold leading-relaxed text-gold transition-opacity duration-1000", activePhrase === index ? "opacity-100" : "opacity-0")}>
+                  {phrase}
+                </p>
+              ))}
+            </div>
+            <div className="flex h-8 items-center justify-center" aria-label="Choose a conference highlight">
+              {phrases.map((phrase, index) => (
+                <Button key={phrase} variant="ghost" size="icon" aria-label={phrase} title={phrase} aria-pressed={activePhrase === index}
+                  onClick={() => setActivePhrase(index)} className="h-8 w-10 hover:bg-transparent">
+                  <span className={cn("h-1 transition-all duration-500", activePhrase === index ? "w-6 bg-gold" : "w-2 bg-secondary-foreground/35")} />
                 </Button>
-              );
-            })}
-            <div className="flex gap-2 pt-1 lg:pl-4 lg:pt-2" aria-hidden="true">
-              {heroSlides.map((slide, index) => (
-                <span
-                  key={slide.src}
-                  className={cn(
-                    "h-1 rounded-full transition-all duration-500",
-                    activeSlide === index ? "w-8 bg-gold" : "w-2 bg-secondary-foreground/50",
-                  )}
-                />
               ))}
             </div>
           </div>
-
-          <div className="relative text-left">
-            {/* Manifestation radiant core: light behind the theme title, edges feathered away. */}
-            <div
-              aria-hidden="true"
-              className="glow-bloom pointer-events-none absolute left-1/2 top-[58%] -z-10 aspect-square w-[130%] max-w-[44rem] -translate-x-1/2 -translate-y-1/2 sm:w-[95%] lg:left-[58%] lg:w-[80%]"
-            >
-              <img
-                src={manifestArt}
-                alt=""
-                decoding="async"
-                className="h-full w-full object-cover opacity-30 mix-blend-screen saturate-[1.15] sm:opacity-40 lg:opacity-50 animate-[pulse_9s_ease-in-out_infinite]"
-                style={{
-                  maskImage: "radial-gradient(circle at 50% 50%, black 0%, rgba(0,0,0,0.6) 28%, transparent 62%)",
-                  WebkitMaskImage: "radial-gradient(circle at 50% 50%, black 0%, rgba(0,0,0,0.6) 28%, transparent 62%)",
-                }}
-              />
-            </div>
-            <div className="intro-reveal mb-3 flex items-center gap-4 lg:mb-6" style={{ animationDelay: "0.15s" }}>
-              <span className="hidden h-px w-16 bg-gradient-to-r from-transparent to-gold/70 lg:block"></span>
-              <p className="text-glow-gold text-[0.65rem] font-heading font-bold uppercase tracking-[0.2em] text-gold sm:text-sm sm:tracking-[0.25em]">
-                Running with the Vision Conference · 2026
-              </p>
-            </div>
-
-            <h1 className="font-display select-none leading-[0.85] text-[4.5rem] text-secondary-foreground text-glow-soft sm:text-9xl xl:text-[10rem]">
-              <span className="block intro-reveal" style={{ animationDelay: "0.35s" }}>MANIFES</span>
-              <span className="block intro-reveal text-gold text-glow-gold lg:ml-[12%]" style={{ animationDelay: "0.55s" }}>TATION</span>
-            </h1>
-
-            <p className="intro-reveal mt-7 hidden max-w-2xl lg:block font-serif text-base italic leading-relaxed text-secondary-foreground/90 sm:mt-7 sm:text-xl lg:mx-0" style={{ animationDelay: "0.8s" }}>
-              Spirit-inspired teachings and impartation — empowering believers for the work of ministry, until Heaven's reality is made visible.
-            </p>
-
-            <div className="intro-reveal mt-6 flex flex-row gap-3 lg:mt-9 [&_a]:gap-0" style={{ animationDelay: "1.05s" }}>
-              <Button asChild size="lg" className="rounded-full bg-gold px-6 py-5 font-heading text-sm sm:text-base lg:px-10 lg:py-6 lg:text-lg font-bold text-gold-foreground shadow-gold transition-all hover:scale-105 hover:bg-gold-light">
-                <Link to="/registration">Register<span className="hidden lg:inline">&nbsp;Now</span></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full border-secondary-foreground/30 bg-ink/25 px-6 py-5 font-heading text-sm sm:text-base lg:px-10 lg:py-6 lg:text-lg font-semibold text-secondary-foreground transition-all hover:scale-105 hover:bg-secondary-foreground/10">
-                <a href="#about">Explore<span className="hidden lg:inline">&nbsp;the Conference</span></a>
-              </Button>
-            </div>
+          <div className="intro-reveal mt-5 flex justify-center gap-3 lg:mt-8 lg:justify-start" style={{ animationDelay: "1.05s" }}>
+            <Button asChild size="lg" className="rounded-full bg-gold px-6 font-heading text-sm font-bold text-gold-foreground shadow-gold transition-transform hover:scale-105 hover:bg-gold-light lg:px-9 lg:text-base">
+              <Link to="/registration">Register<span className="hidden lg:inline">&nbsp;Now</span></Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="rounded-full border-secondary-foreground/30 bg-ink/35 px-6 font-heading text-sm text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground lg:px-9 lg:text-base">
+              <a href="#about">Explore<span className="hidden lg:inline">&nbsp;the Conference</span></a>
+            </Button>
           </div>
         </div>
       </div>
-
-      {/* Scroll cue */}
-      <a
-        href="#about"
-        aria-label="Scroll to content"
-        className="absolute bottom-6 left-1/2 hidden lg:block -translate-x-1/2 text-white/60 hover:text-gold transition-colors animate-float z-10"
-      >
-        <ChevronDown className="w-7 h-7" />
+      <a href="#about" aria-label="Scroll to content" className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 text-secondary-foreground/60 transition-colors hover:text-gold lg:block">
+        <ChevronDown className="h-6 w-6 animate-float" />
       </a>
     </section>
   );
