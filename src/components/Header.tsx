@@ -34,7 +34,6 @@ const Header = () => {
     { name: "Registration", path: "/registration" },
     { name: "FAQs", path: "/#faqs", onClick: scrollToFAQs },
     { name: "Create Invite", path: "/invite" },
-    { name: "Share Testimony", path: "/testimony" },
   ];
 
   const isActive = (path: string) => {
@@ -79,7 +78,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Godhouse logo — centered */}
-          <div className="hidden lg:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
+          <div className="hidden 2xl:flex items-center gap-2">
             <img
               src={godhouseLogo}
               alt="The Godhouse Centre"
@@ -90,7 +89,7 @@ const Header = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-5">
             {navItems.map((item) => (
               <Link
                 key={item.name}
@@ -107,6 +106,9 @@ const Header = () => {
                 {item.name}
               </Link>
             ))}
+            <Button asChild size="sm" className="rounded-full bg-accent text-accent-foreground hover:bg-accent/85 font-heading font-bold" >
+              <Link to="/testimony" aria-current={isActive("/testimony") ? "page" : undefined}>Share Testimony</Link>
+            </Button>
             <Button
               asChild
               size="sm"
@@ -117,20 +119,23 @@ const Header = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            className={`md:hidden transition-colors ${
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`lg:hidden hover:bg-transparent transition-colors ${
               transparentMode ? "text-white" : "text-foreground"
             }`}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          </Button>
         </div>
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4 py-4 border-t border-border">
+          <div className="lg:hidden mt-4 py-4 border-t border-border">
             <div className="flex flex-col gap-4">
               {navItems.map((item) => (
                 <Link
@@ -147,6 +152,9 @@ const Header = () => {
                   {item.name}
                 </Link>
               ))}
+              <Button asChild size="sm" className="w-full rounded-full bg-accent text-accent-foreground hover:bg-accent/85 font-heading font-bold">
+                <Link to="/testimony" onClick={() => setIsMenuOpen(false)}>Share Testimony</Link>
+              </Button>
               <Button
                 asChild
                 size="sm"

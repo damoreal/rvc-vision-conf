@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import EventPhotos from "@/components/EventPhotos";
+import Participation from "@/components/Participation";
 import About from "@/components/About";
 import Countdown from "@/components/Countdown";
 import Schedule from "@/components/Schedule";
@@ -35,6 +36,7 @@ const Home = () => {
       <div className="scroll-fade-in">
         <EventPhotos />
       </div>
+      <Participation />
       <div className="scroll-fade-in">
         <Streaming />
       </div>

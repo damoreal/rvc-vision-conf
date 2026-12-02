@@ -1,5 +1,9 @@
 # RVC 2026 requested updates
 
+- [x] Restore the saved hero artwork placement from `8ce4309` (already matches the saved version).
+- [x] Make Share Testimony a teal menu button on desktop and mobile.
+- [x] Add Invite and Testimony actions after Moments and before Streaming; verify both links and layouts.
+
 - [x] Replace past-conference carousel photos and captions with the supplied images and labels.
 - [x] Update footer phone, email, and social links.
 - [x] Build the interactive, timed cinematic hero image/text rotation for desktop and mobile.
