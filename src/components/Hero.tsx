@@ -150,7 +150,7 @@ const Hero = () => {
                 src={manifestArt}
                 alt=""
                 decoding="async"
-                className="h-full w-full object-cover opacity-30 mix-blend-screen saturate-[1.15] sm:opacity-40 lg:opacity-50 animate-[pulse_9s_ease-in-out_infinite]"
+                className="manifestation-core h-full w-full object-cover mix-blend-screen saturate-[1.15]"
                 style={{
                   maskImage: "radial-gradient(circle at 50% 50%, black 0%, rgba(0,0,0,0.6) 28%, transparent 62%)",
                   WebkitMaskImage: "radial-gradient(circle at 50% 50%, black 0%, rgba(0,0,0,0.6) 28%, transparent 62%)",
@@ -164,9 +164,9 @@ const Hero = () => {
               </p>
             </div>
 
-            <h1 className="font-display select-none leading-[0.85] text-[4.5rem] text-secondary-foreground text-glow-soft sm:text-9xl xl:text-[10rem]">
-              <span className="block intro-reveal" style={{ animationDelay: "0.35s" }}>MANIFES</span>
-              <span className="block intro-reveal text-gold text-glow-gold lg:ml-[12%]" style={{ animationDelay: "0.55s" }}>TATION</span>
+            <h1 className="font-display leading-[0.85] text-[4.5rem] text-secondary-foreground text-glow-soft sm:text-9xl xl:text-[10rem]">
+              <span className="block intro-reveal" style={{ animationDelay: "0.35s" }}><span className="manifestation-lettering" data-light-text="MANIFES">MANIFES</span></span>
+              <span className="block intro-reveal text-gold text-glow-gold lg:ml-[12%]" style={{ animationDelay: "0.55s" }}><span className="manifestation-lettering manifestation-lettering-gold" data-light-text="TATION">TATION</span></span>
             </h1>
 
             <p className="intro-reveal mt-7 hidden max-w-2xl lg:block font-serif text-base italic leading-relaxed text-secondary-foreground/90 sm:mt-7 sm:text-xl lg:mx-0" style={{ animationDelay: "0.8s" }}>

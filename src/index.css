@@ -51,6 +51,9 @@ luminous gold accents, ivory light sections. */
 
     --shadow-gold: 0 10px 40px -10px hsl(41, 78%, 61%, 0.45);
 
+    --manifestation-light: linear-gradient(110deg, transparent 38%, hsl(var(--gold-light) / 0.45) 45%, hsl(var(--secondary-foreground)) 50%, hsl(var(--gold-light) / 0.65) 55%, transparent 62%);
+    --manifestation-cycle: 8s;
+
     --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -218,6 +221,62 @@ luminous gold accents, ivory light sections. */
     to { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
   }
 
+  /* Text and artwork share a quiet light cycle without changing their anchors. */
+  .manifestation-lettering {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+  }
+
+  .manifestation-lettering::after {
+    content: attr(data-light-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    color: transparent;
+    text-shadow: none;
+    background-image: var(--manifestation-light);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    opacity: 0;
+    animation: manifestation-sweep var(--manifestation-cycle) ease-in-out 2.4s infinite;
+  }
+
+  .manifestation-lettering-gold::after {
+    animation-delay: 2.65s;
+  }
+
+  .manifestation-core {
+    --core-opacity: 0.3;
+    opacity: var(--core-opacity);
+    transform-origin: center;
+    animation: manifestation-radiance var(--manifestation-cycle) ease-in-out 2.4s infinite;
+  }
+
+  @keyframes manifestation-sweep {
+    0%, 12% { background-position: 100% 0; opacity: 0; }
+    18% { opacity: 0.9; }
+    42% { opacity: 0.9; }
+    50%, 100% { background-position: 0% 0; opacity: 0; }
+  }
+
+  @keyframes manifestation-radiance {
+    0%, 12%, 65%, 100% { transform: scale(1); opacity: var(--core-opacity); }
+    30% { transform: scale(1.045); opacity: calc(var(--core-opacity) + 0.16); }
+    48% { transform: scale(1.02); opacity: calc(var(--core-opacity) + 0.06); }
+  }
+
+  @media (min-width: 640px) {
+    .manifestation-core { --core-opacity: 0.4; }
+  }
+
+  @media (min-width: 1024px) {
+    .manifestation-core { --core-opacity: 0.5; }
+  }
+
   /* Intro reveal: rises and fades in on page load */
   .intro-reveal {
     opacity: 0;
@@ -248,6 +307,17 @@ luminous gold accents, ivory light sections. */
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .manifestation-lettering::after {
+      animation: none !important;
+      opacity: 0;
+    }
+
+    .manifestation-core {
+      animation: none !important;
+      transform: none;
+      opacity: var(--core-opacity);
+    }
+
     *,
     *::before,
     *::after {
