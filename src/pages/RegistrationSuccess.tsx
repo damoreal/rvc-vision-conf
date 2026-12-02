@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { ArrowLeft, Home, Sparkles, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, Home, Sparkles, ArrowRight, Check, MessageSquareHeart } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import manifestArt from "@/assets/manifestation.webp";
 
 const PlayIcon = () => (
@@ -58,19 +59,35 @@ const RegistrationSuccess = () => {
         </div>
 
         <div className="grid sm:grid-cols-2 gap-5 text-left">
-          <Link to="/invite" className="intro-reveal group glass-dark rounded-3xl p-7 hover:border-gold/60 transition-all hover:-translate-y-1" style={{ animationDelay: "450ms" }}>
+          <article className="intro-reveal group glass-dark rounded-lg p-7 flex flex-col" style={{ animationDelay: "450ms" }}>
             <Sparkles className="w-7 h-7 text-gold mb-4" />
             <h2 className="font-display uppercase text-2xl mb-2">Create your invite</h2>
             <p className="text-sm text-secondary-foreground/70 mb-6">Turn your photo into an "I am RVC-bound" design and share it.</p>
-            <span className="inline-flex items-center gap-2 rounded-full bg-gradient-gold text-gold-foreground px-5 py-2.5 font-heading font-bold text-sm">
+            <Button asChild size="lg" className="mt-auto self-start rounded-full bg-gradient-gold text-gold-foreground px-5 font-heading font-bold">
+              <Link to="/invite">
               Create Invite <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </Link>
+              </Link>
+            </Button>
+          </article>
 
-          <div className="intro-reveal glass-dark rounded-3xl p-7" style={{ animationDelay: "560ms" }}>
+          <article className="intro-reveal group rounded-lg border border-accent/50 bg-emerald-deep p-7 flex flex-col" style={{ animationDelay: "560ms" }}>
+            <MessageSquareHeart className="w-7 h-7 text-gold mb-4" aria-hidden="true" />
+            <h2 className="font-display uppercase text-2xl mb-2">Share your testimony</h2>
+            <p className="text-sm text-secondary-foreground/70 mb-6">Share what God has done in your life through a past or present RVC with the ministry team.</p>
+            <Button asChild size="lg" className="mt-auto self-start rounded-full bg-accent text-accent-foreground hover:bg-accent/85 px-5 font-heading font-bold">
+              <Link to="/testimony">
+                Share Testimony <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+              </Link>
+            </Button>
+          </article>
+        </div>
+
+        <div className="intro-reveal mt-8 border-t border-gold/20 pt-8 text-left sm:flex sm:items-center sm:gap-6" style={{ animationDelay: "670ms" }}>
+          <div className="sm:flex-1">
             <h2 className="font-display uppercase text-2xl mb-2">Get the Wholeword App</h2>
-            <p className="text-sm text-secondary-foreground/70 mb-6">Keep up with upcoming events and watch every session live.</p>
-            <div className="flex flex-col gap-3">
+            <p className="text-sm text-secondary-foreground/70 mb-6 sm:mb-0">Keep up with upcoming events and watch every session live.</p>
+          </div>
+            <div className="flex flex-col gap-3 sm:w-52 sm:shrink-0">
               <a href="https://play.google.com/store/apps/details?id=com.wholewordapp.godhouse&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-background text-foreground px-4 py-2.5 hover:bg-gold transition-colors">
                 <PlayIcon /><span className="leading-tight"><span className="block text-[10px] uppercase tracking-wider opacity-70">Get it on</span><span className="font-heading font-bold">Google Play</span></span>
               </a>
@@ -78,7 +95,6 @@ const RegistrationSuccess = () => {
                 <AppleIcon /><span className="leading-tight"><span className="block text-[10px] uppercase tracking-wider opacity-70">Download on the</span><span className="font-heading font-bold">App Store</span></span>
               </a>
             </div>
-          </div>
         </div>
       </section>
     </main>
