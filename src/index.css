@@ -306,7 +306,41 @@ luminous gold accents, ivory light sections. */
     }
   }
 
+  /* Hero film dissolve: the new scene melts over the old one, which stays visible beneath */
+  .hero-dissolve-in {
+    animation: hero-dissolve-in 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  @keyframes hero-dissolve-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Each scene glides forward from the moment it appears, so the camera never stops */
+  .hero-drift {
+    animation: hero-drift 7.5s linear both;
+    transform-origin: 60% 45%;
+  }
+
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.02);
+    }
+    to {
+      transform: scale(1.1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .hero-drift {
+      animation: none !important;
+      transform: none;
+    }
+
     .manifestation-lettering::after {
       animation: none !important;
       opacity: 0;

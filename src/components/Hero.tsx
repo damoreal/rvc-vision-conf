@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -37,7 +37,16 @@ const slidePhrases = [0, 1, 2, 0, 1];
 const phraseSlides = [0, 1, 2];
 
 const Hero = () => {
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [activeSlide, setActiveSlideState] = useState(0);
+  // The outgoing slide stays fully visible underneath while the new one dissolves over it.
+  const [previousSlide, setPreviousSlide] = useState<number | null>(null);
+  const activeRef = useRef(0);
+  const setActiveSlide = (next: number) => {
+    if (next === activeRef.current) return;
+    setPreviousSlide(activeRef.current);
+    activeRef.current = next;
+    setActiveSlideState(next);
+  };
   const activePhrase = slidePhrases[activeSlide];
   const embers = useMemo<Ember[]>(
     () =>
@@ -54,7 +63,7 @@ const Hero = () => {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setActiveSlide((current) => (current + 1) % heroSlides.length);
+      setActiveSlide((activeRef.current + 1) % heroSlides.length);
     }, 5000);
     return () => window.clearTimeout(timer);
   }, [activeSlide]);
@@ -63,22 +72,35 @@ const Hero = () => {
     <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-20 lg:min-h-screen lg:justify-center lg:pt-24">
       {/* Cinematic background crossfades between real conference moments. */}
       <div className="absolute inset-0 bg-ink">
-        {heroSlides.map((slide, index) => (
-          <img
-            key={slide.src}
-            src={slide.src}
-            alt={slide.alt}
-            aria-hidden="true"
-            decoding="async"
-            fetchPriority={index === 0 ? "high" : "low"}
-            loading="eager"
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover ken-burns transition-opacity duration-[2600ms] ease-[cubic-bezier(0.45,0,0.55,1)] will-change-[opacity,transform]",
-              slide.pos ?? "object-center",
-              activeSlide === index ? "opacity-100 z-[1]" : "opacity-0 z-0",
-            )}
-          />
-        ))}
+        {heroSlides.map((slide, index) => {
+          const isActive = activeSlide === index;
+          const isPrevious = previousSlide === index;
+          const isShown = isActive || isPrevious;
+          return (
+            <div
+              key={slide.src}
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 overflow-hidden",
+                isActive ? "z-[1] opacity-100" : isPrevious ? "z-0 opacity-100" : "z-0 opacity-0",
+                isActive && previousSlide !== null && "hero-dissolve-in",
+              )}
+            >
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                decoding="async"
+                fetchPriority={index === 0 ? "high" : "low"}
+                loading="eager"
+                className={cn(
+                  "h-full w-full object-cover will-change-transform",
+                  slide.pos ?? "object-center",
+                  isShown && "hero-drift",
+                )}
+              />
+            </div>
+          );
+        })}
         <div className="absolute inset-0 z-[2] bg-emerald-deep/20"></div>
         <div className="absolute inset-0 z-[2] bg-ink/30"></div>
         <div className="absolute inset-0 z-[2] bg-gradient-to-r from-ink via-ink/75 to-ink/20"></div>
