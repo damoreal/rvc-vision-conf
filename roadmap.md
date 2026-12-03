@@ -11,3 +11,5 @@
 - [x] Build the interactive, timed cinematic hero image/text rotation for desktop and mobile.
 - [x] Refine the About photo collage, remove its desktop flyer and photo captions, and use the supplied teaching photo.
 - [x] Verify preview/build and close the roadmap.
+
+- [x] Correct Saturday’s three sessions, FAQs and nine-session total; verify without changing registration.

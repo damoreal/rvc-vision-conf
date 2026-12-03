@@ -2,37 +2,7 @@ import { useState } from "react";
 import { CalendarDays, Moon, Sun, Trophy, DoorOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-
-const schedule = [
-  {
-    id: "opening",
-    date: "Wednesday, December 9th",
-    badge: "Day 1",
-    icon: DoorOpen,
-    sessions: [
-      { time: "5:00 PM", title: "Opening Ceremony & Worship", type: "Evening Session" },
-    ],
-  },
-  {
-    id: "main",
-    date: "Thursday 10th – Saturday 12th",
-    badge: "Days 2 – 4",
-    icon: Sun,
-    sessions: [
-      { time: "9:00 AM", title: "Morning Session — Spirit-inspired Teachings", type: "Morning", icon: Sun },
-      { time: "4:00 PM", title: "Evening Session — Impartation & Encounters", type: "Evening", icon: Moon },
-    ],
-  },
-  {
-    id: "finale",
-    date: "Sunday, December 13th",
-    badge: "Day 5",
-    icon: Trophy,
-    sessions: [
-      { time: "9:00 AM", title: "Grand Finale & Commissioning Service", type: "Morning Session" },
-    ],
-  },
-];
+import { conferenceSchedule } from "@/lib/conferenceSchedule";
 
 const Schedule = () => {
   const [active, setActive] = useState("main");
@@ -49,13 +19,13 @@ const Schedule = () => {
           </h2>
           <div className="h-1 w-24 bg-gradient-gold mx-auto mb-6 rounded-full"></div>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Teachings, worship and impartation — morning and evening, every day.
+            Teachings, worship, conversations and impartation across five days.
           </p>
         </div>
 
         <div className="max-w-4xl mx-auto space-y-6">
-          {schedule.map((day) => {
-            const Icon = day.icon;
+          {conferenceSchedule.map((day) => {
+            const Icon = day.id === "opening" ? DoorOpen : day.id === "finale" ? Trophy : Sun;
             const isOpen = active === day.id;
             return (
               <div
@@ -87,7 +57,7 @@ const Schedule = () => {
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {day.sessions.length} session{day.sessions.length > 1 ? "s" : ""}
+                        {day.sessions.length} session{day.sessions.length > 1 ? "s" : ""}{day.dayCount > 1 ? " daily" : ""}
                       </p>
                     </div>
                   </div>
@@ -106,7 +76,7 @@ const Schedule = () => {
                   <div className="overflow-hidden">
                     <div className="px-6 pb-6 space-y-4">
                       {day.sessions.map((session, i) => {
-                        const SessionIcon = session.icon ?? Sun;
+                        const SessionIcon = session.type === "Evening" ? Moon : Sun;
                         return (
                           <div
                             key={i}

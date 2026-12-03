@@ -19,7 +19,7 @@ const faqs = [
   {
     question: "What are the session times?",
     answer:
-      "The opening session holds on Wednesday 9th at 5pm WAT. From Thursday 10th to Saturday 12th, there are two sessions daily — Morning at 9am WAT and Evening at 4pm WAT. The grand finale holds on Sunday 13th at 9am WAT.",
+      "The opening session holds on Wednesday 9th at 5pm WAT. On Thursday 10th and Friday 11th, there are two sessions daily — Morning at 9am WAT and Evening at 4pm WAT. Saturday 12th has three sessions — Morning at 9am WAT, Afternoon Session — Whole Conversations at 1pm WAT, and Evening at 4pm WAT. The grand finale holds on Sunday 13th at 9am WAT.",
   },
   {
     question: "Can I attend virtually if I can't travel?",

@@ -8,10 +8,11 @@ import worshipper from "@/assets/worshipper-praying.webp";
 import minister from "@/assets/hero_scene_minister.webp";
 import prayerScene from "@/assets/hero_scene_prayer.webp";
 import silhouette from "@/assets/manifestation-silhouette.webp";
+import { totalConferenceSessions } from "@/lib/conferenceSchedule";
 
 const stats = [
   { value: "5", label: "Days of Impact" },
-  { value: "8", label: "Sessions" },
+  { value: String(totalConferenceSessions), label: "Sessions" },
   { value: "3", label: "Live Platforms" },
   { value: "5000+", label: "Believers Expected" },
 ];
